@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${modo == 'novo' ? 'SafeLog - Novo Usuário' : 'SafeLog - Editar Usuário'}">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(${pageTitle})}"></th:block>
+    <link th:href="@{/assets/css/admin.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/admin/usuarios}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content admin-content admin-content-form">
+        <div class="content-header mb-4">
+            <h1 th:text="${modo == 'novo' ? 'Novo Usuário' : 'Editar Usuário'}">Usuário</h1>
+            <p th:text="${modo == 'novo' ? 'Cadastre um novo usuário no sistema.' : 'Atualize os dados do usuário selecionado.'}">
+                Formulário de usuário.
+            </p>
+        </div>
+
+        <div class="admin-toolbar mb-4">
+            <div class="admin-toolbar-left d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/usuarios}" class="btn btn-outline-primary">
+                    <i class="bi bi-people me-1"></i>
+                    Usuários
+                </a>
+
+                <a th:href="@{/admin/areas}" class="btn btn-outline-primary">
+                    <i class="bi bi-diagram-3 me-1"></i>
+                    Áreas
+                </a>
+
+                <a th:href="@{/admin/departamentos}" class="btn btn-outline-primary">
+                    <i class="bi bi-building me-1"></i>
+                    Departamentos
+                </a>
+
+                <a th:href="@{/admin/regras-seguranca}" class="btn btn-outline-primary">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Regras de Segurança
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-form-card">
+            <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+            <form th:action="${modo == 'novo' ? '/admin/usuarios/novo' : '/admin/usuarios/' + usuario.id + '/editar'}"
+                  method="post"
+                  class="row g-4"
+                  id="adminUsuarioForm">
+
+                <div class="col-md-6">
+                    <label for="username" class="form-label">Username</label>
+                    <input type="text"
+                           class="form-control"
+                           id="username"
+                           name="username"
+                           th:value="${usuario.username}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="email" class="form-label">E-mail</label>
+                    <input type="email"
+                           class="form-control"
+                           id="email"
+                           name="email"
+                           th:value="${usuario.email}"
+                           required>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="senha" class="form-label"
+                           th:text="${modo == 'novo' ? 'Senha' : 'Nova senha (opcional)'}">
+                        Senha
+                    </label>
+                    <div class="input-group">
+                        <input type="password"
+                               class="form-control"
+                               id="senha"
+                               name="senha"
+                               th:required="${modo == 'novo'}">
+                        <button class="btn btn-outline-secondary"
+                                type="button"
+                                id="toggleSenhaAdmin"
+                                aria-label="Mostrar senha">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div class="form-text" th:if="${modo == 'editar'}">
+                        Preencha apenas se quiser alterar a senha.
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="role" class="form-label">Perfil</label>
+                    <select class="form-select"
+                            id="role"
+                            name="role"
+                            required>
+                        <option value="ADMIN" th:selected="${usuario.role == 'ADMIN'}">ADMIN</option>
+                        <option value="GESTOR" th:selected="${usuario.role == 'GESTOR'}">GESTOR</option>
+                        <option value="FUNCIONARIO" th:selected="${usuario.role == 'FUNCIONARIO'}">FUNCIONARIO</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 role-area-group">
+                    <label for="areaId" class="form-label">Área</label>
+                    <select id="areaId" name="areaId" class="form-select">
+                        <option value="">Selecione</option>
+                        <option th:each="area : ${areas}"
+                                th:value="${area.id}"
+                                th:text="${area.nome}"
+                                th:selected="${areaSelecionadaId != null and area.id == areaSelecionadaId}">
+                            PRODUÇÃO
+                        </option>
+                    </select>
+                    <div class="form-text">Obrigatório para gestor.</div>
+                </div>
+
+                <div class="col-md-6 role-gestor-group">
+                    <label for="gestorVinculadoId" class="form-label">Gestor Vinculado</label>
+                    <select id="gestorVinculadoId" name="gestorVinculadoId" class="form-select">
+                        <option value="">Selecione</option>
+                        <option th:each="gestor : ${gestores}"
+                                th:value="${gestor.id}"
+                                th:text="${gestor.username + ' - ' + (gestor.area != null ? gestor.area.nome : 'SEM ÁREA')}"
+                                th:selected="${gestorSelecionadoId != null and gestor.id == gestorSelecionadoId}">
+                            gestor1 - PRODUÇÃO
+                        </option>
+                    </select>
+                    <div class="form-text">Obrigatório para funcionário.</div>
+                </div>
+
+                <div class="col-md-6 role-departamento-group">
+                    <label for="departamentoId" class="form-label">Departamento</label>
+                    <select id="departamentoId"
+                            name="departamentoId"
+                            class="form-select"
+                            th:attr="data-selected=${departamentoSelecionadoId != null ? departamentoSelecionadoId : ''}">
+                        <option value=""
+                                th:text="${areaSelecionadaId != null ? 'Carregando departamentos...' : 'Selecione uma área primeiro'}">
+                            Selecione uma área primeiro
+                        </option>
+                    </select>
+                    <div class="form-text">Opcional para gestor.</div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check admin-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="ativo"
+                               name="ativo"
+                               value="true"
+                               th:checked="${usuario.ativo}">
+                        <label class="form-check-label" for="ativo">
+                            Usuário ativo
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="admin-form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar
+                        </button>
+
+                        <a th:href="@{/admin/usuarios}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Voltar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/admin.js}"></script>
+</body>
+</html>

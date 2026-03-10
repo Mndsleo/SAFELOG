@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Tipo de Evento')}"></head>
+
+<body class="event-type-page">
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, false, false)}"></header>
+
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<main class="event-type-content">
+    <h1 class="event-type-title">Qual tipo de evento você deseja reportar?</h1>
+
+    <div class="event-type-cards" role="group" aria-label="Tipos de evento">
+        <a th:href="@{/funcionario/novo-evento/02(tipo='acao-insegura')}"
+           class="event-type-card" role="button" aria-label="Selecionar Ação Insegura">
+            <div class="event-type-card-header yellow">Ação Insegura</div>
+            <div class="event-type-card-body">
+                <div class="event-type-card-icon"><i class="bi bi-exclamation-triangle"></i></div>
+                <div class="event-type-card-name">
+                    Ação Insegura <i class="bi bi-question-circle text-muted"></i>
+                </div>
+            </div>
+        </a>
+
+        <a th:href="@{/funcionario/novo-evento/02(tipo='condicao-insegura')}"
+           class="event-type-card" role="button" aria-label="Selecionar Condição Insegura">
+            <div class="event-type-card-header cyan">Condição Insegura</div>
+            <div class="event-type-card-body">
+                <div class="event-type-card-icon"><i class="bi bi-cone-striped"></i></div>
+                <div class="event-type-card-name">
+                    Condição Insegura <i class="bi bi-question-circle text-muted"></i>
+                </div>
+            </div>
+        </a>
+
+        <a th:href="@{/funcionario/novo-evento/02(tipo='quase-acidente')}"
+           class="event-type-card" role="button" aria-label="Selecionar Quase Acidente">
+            <div class="event-type-card-header teal">Quase Acidente</div>
+            <div class="event-type-card-body">
+                <div class="event-type-card-icon"><i class="bi bi-person-exclamation"></i></div>
+                <div class="event-type-card-name">
+                    Quase Acidente <i class="bi bi-question-circle text-muted"></i>
+                </div>
+            </div>
+        </a>
+
+        <a th:href="@{/funcionario/novo-evento/02(tipo='acidente')}"
+           class="event-type-card" role="button" aria-label="Selecionar Acidente">
+            <div class="event-type-card-header orange">Acidente</div>
+            <div class="event-type-card-body">
+                <div class="event-type-card-icon"><i class="bi bi-bandaid"></i></div>
+                <div class="event-type-card-name">
+                    Acidente <i class="bi bi-question-circle text-muted"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</main>
+
+<footer class="event-type-footer"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

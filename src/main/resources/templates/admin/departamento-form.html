@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${modo == 'novo' ? 'SafeLog - Novo Departamento' : 'SafeLog - Editar Departamento'}">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(${pageTitle})}"></th:block>
+    <link th:href="@{/assets/css/admin.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header('/login', false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content admin-content admin-content-form">
+        <div class="content-header mb-4">
+            <h1 th:text="${modo == 'novo' ? 'Novo Departamento' : 'Editar Departamento'}">Departamento</h1>
+            <p th:text="${modo == 'novo' ? 'Cadastre um novo departamento no sistema.' : 'Atualize os dados do departamento selecionado.'}">
+                Formulário de departamento.
+            </p>
+        </div>
+
+        <div class="admin-form-card">
+            <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+            <form th:action="${modo == 'novo' ? '/admin/departamentos/novo' : '/admin/departamentos/' + departamento.id + '/editar'}"
+                  method="post"
+                  class="row g-4">
+
+                <div class="col-lg-8 col-md-10">
+                    <label for="nome" class="form-label">Nome do Departamento</label>
+                    <input type="text"
+                           class="form-control"
+                           id="nome"
+                           name="nome"
+                           th:value="${departamento.nome}"
+                           placeholder="Ex.: MANUTENÇÃO"
+                           required>
+                </div>
+
+                <div class="col-lg-8 col-md-10">
+                    <label for="areaId" class="form-label">Área</label>
+                    <select id="areaId" name="areaId" class="form-select" required>
+                        <option value="">Selecione</option>
+                        <option th:each="area : ${areas}"
+                                th:value="${area.id}"
+                                th:text="${area.nome}"
+                                th:selected="${areaSelecionadaId != null and area.id == areaSelecionadaId}">
+                            PRODUÇÃO
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check admin-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="ativo"
+                               name="ativo"
+                               value="true"
+                               th:checked="${departamento.ativo}">
+                        <label class="form-check-label" for="ativo">
+                            Departamento ativo
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="admin-form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar
+                        </button>
+
+                        <a th:href="@{/admin/departamentos}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Voltar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/admin.js}"></script>
+</body>
+</html>

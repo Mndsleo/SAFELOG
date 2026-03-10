@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Local e Impactos')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(22)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 3, ${showDanoPatrimonial} ?: false)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Local e Impactos</h1>
+            <p class="required-note">* Indica um campo obrigatório</p>
+        </div>
+
+        <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/04}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <input type="hidden" id="areaNome" name="area" th:value="${ocorrenciaWizard.area}">
+
+            <div class="mb-4">
+                <label for="areaSelect" class="form-label">
+                    Área <span class="required">*</span>
+                </label>
+                <select id="areaSelect" class="form-select">
+                    <option value="">Selecione</option>
+                    <option th:each="a : ${areasDisponiveis}"
+                            th:value="${a.id}"
+                            th:text="${a.nome}"
+                            th:attr="data-nome=${a.nome},data-selected=${ocorrenciaWizard.area != null and ocorrenciaWizard.area == a.nome}">
+                    </option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="departamentoLocal" class="form-label">
+                    Departamento <span class="required">*</span>
+                </label>
+                <select id="departamentoLocal"
+                        name="departamentoLocal"
+                        class="form-select"
+                        th:attr="data-selected=${ocorrenciaWizard.departamentoLocal != null ? ocorrenciaWizard.departamentoLocal : ''}">
+                    <option value="">Selecione uma área primeiro</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label for="subarea" class="form-label">Subárea</label>
+                <input type="text" class="form-control" id="subarea" name="subarea"
+                       placeholder="Subárea (opcional)"
+                       th:value="${ocorrenciaWizard.subarea}">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label d-block">
+                    Tipo de Impacto <span class="required">*</span>
+                </label>
+
+                <div class="impact-checkboxes">
+                    <div class="impact-checkbox" th:each="impacto : ${tiposImpactoDisponiveis}">
+                        <input type="checkbox"
+                               th:id="${'impacto-' + impacto.id}"
+                               name="impactos"
+                               th:value="${impacto.nome}"
+                               th:checked="${ocorrenciaWizard.impactos != null and ocorrenciaWizard.impactos.contains(impacto.nome)}">
+                        <label th:for="${'impacto-' + impacto.id}" th:text="${impacto.nome}">Impacto</label>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter(@{/funcionario/novo-evento/02}, 'Voltar: Sobre Você', @{/funcionario/novo-evento/04}, 'Próximo', false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async function () {
+        const areaSelect = document.getElementById('areaSelect');
+        const areaNomeInput = document.getElementById('areaNome');
+        const departamentoSelect = document.getElementById('departamentoLocal');
+
+        function selecionarAreaInicial() {
+            if (!areaSelect || !areaNomeInput || !areaNomeInput.value) return;
+
+            Array.from(areaSelect.options).forEach(option => {
+                if (option.dataset.nome === areaNomeInput.value) {
+                    option.selected = true;
+                }
+            });
+        }
+
+        function atualizarAreaNome() {
+            const option = areaSelect.options[areaSelect.selectedIndex];
+            areaNomeInput.value = option && option.value ? (option.dataset.nome || '') : '';
+        }
+
+        async function carregarDepartamentosPorArea(areaId, departamentoSelecionado = '') {
+            if (!areaId) {
+                departamentoSelect.innerHTML = '<option value="">Selecione uma área primeiro</option>';
+                return;
+            }
+
+            departamentoSelect.innerHTML = '<option value="">Carregando departamentos...</option>';
+
+            try {
+                const response = await fetch(`/api/departamentos?areaId=${areaId}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Erro ao buscar departamentos');
+                }
+
+                const departamentos = await response.json();
+
+                departamentoSelect.innerHTML = '<option value="">Selecione</option>';
+
+                departamentos.forEach(dep => {
+                    const option = document.createElement('option');
+                    option.value = dep.nome;
+                    option.textContent = dep.nome;
+
+                    if (String(dep.nome) === String(departamentoSelecionado)) {
+                        option.selected = true;
+                    }
+
+                    departamentoSelect.appendChild(option);
+                });
+            } catch (e) {
+                console.error(e);
+                departamentoSelect.innerHTML = '<option value="">Erro ao carregar departamentos</option>';
+            }
+        }
+
+        selecionarAreaInicial();
+
+        if (areaSelect) {
+            areaSelect.addEventListener('change', async function () {
+                atualizarAreaNome();
+                await carregarDepartamentosPorArea(this.value);
+            });
+
+            const departamentoSelecionado = departamentoSelect.dataset.selected || '';
+
+            if (areaSelect.value) {
+                atualizarAreaNome();
+                await carregarDepartamentosPorArea(areaSelect.value, departamentoSelecionado);
+            }
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('SafeLog - Gestor - Relatórios')}"></th:block>
+    <link th:href="@{/assets/css/gestor.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/gestor/ocorrencias}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content gestor-content gestor-content-full">
+        <div class="content-header mb-4">
+            <h1>Relatórios</h1>
+            <p>Escolha uma das opções de relatório para visualizar as ocorrências.</p>
+        </div>
+
+        <div class="selection-cards gestor-report-cards">
+            <a th:href="@{/gestor/ocorrencias/relatorios/status}" class="selection-card text-decoration-none">
+                <div class="selection-card-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+                <div class="selection-card-title">Relatório por Status</div>
+                <div class="selection-card-subtitle">Visualize ocorrências agrupadas por andamento</div>
+            </a>
+
+            <a th:href="@{/gestor/ocorrencias/relatorios/tipo}" class="selection-card text-decoration-none">
+                <div class="selection-card-icon">
+                    <i class="bi bi-ui-checks-grid"></i>
+                </div>
+                <div class="selection-card-title">Relatório por Tipo</div>
+                <div class="selection-card-subtitle">Veja ocorrências por tipo de evento</div>
+            </a>
+
+            <a th:href="@{/gestor/ocorrencias/relatorios/periodo}" class="selection-card text-decoration-none">
+                <div class="selection-card-icon">
+                    <i class="bi bi-calendar-range"></i>
+                </div>
+                <div class="selection-card-title">Relatório por Período</div>
+                <div class="selection-card-subtitle">Filtre ocorrências por intervalo de datas</div>
+            </a>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/gestor.js}"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Documentação')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, ${ocorrenciaWizard.anonimo}, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(77)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 8, ${showDanoPatrimonial} ?: false)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Documentação</h1>
+            <p>Anexe arquivos relevantes como fotos, documentos ou evidências do evento.</p>
+        </div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/09}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="mb-4">
+                <label class="form-label">Upload</label>
+
+                <div class="upload-area" role="button" tabindex="0" aria-label="Área de upload de arquivos">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                    <p class="upload-text">UPLOAD</p>
+                    <p>Clique ou arraste arquivos para fazer upload</p>
+                    <p class="text-muted small">Formatos aceitos: JPG, PNG, PDF, DOC (máx. 10MB)</p>
+                </div>
+
+                <input type="file" id="fileUpload" name="documentos" multiple
+                       accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" class="d-none">
+            </div>
+
+            <div class="mb-4" id="anexosList">
+                <label class="form-label">Arquivos Anexados</label>
+
+                <!-- Persistidos no servidor -->
+                <p class="text-muted small"
+                   th:if="${ocorrenciaWizard.anexos == null or #lists.isEmpty(ocorrenciaWizard.anexos)}"
+                   id="anexosPersistidosEmpty">
+                    Nenhum arquivo anexado ainda.
+                </p>
+
+                <ul class="mb-0"
+                    th:if="${ocorrenciaWizard.anexos != null and !#lists.isEmpty(ocorrenciaWizard.anexos)}"
+                    id="anexosPersistidosUl">
+                    <li th:each="a : ${ocorrenciaWizard.anexos}"
+                        th:text="${#strings.contains(a,'|') ? #strings.substringAfter(a,'|') : a}">
+                        arquivo.pdf
+                    </li>
+                </ul>
+
+                <hr class="my-3">
+
+                <!-- Selecionados agora (ainda não enviados) -->
+                <div class="text-muted small">Selecionados agora (ainda não enviados):</div>
+                <p class="text-muted small" id="anexosSelecionadosEmpty">Nenhum.</p>
+                <ul id="anexosSelecionadosUl" class="mb-0" style="display:none;"></ul>
+            </div>
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter(
+    @{/funcionario/novo-evento/07},
+    'Voltar: Responsáveis e...',
+    @{/funcionario/novo-evento/09},
+    'Próximo',
+    false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const area = document.querySelector('.upload-area');
+        const input = document.getElementById('fileUpload');
+        const emptySel = document.getElementById('anexosSelecionadosEmpty');
+        const ulSel = document.getElementById('anexosSelecionadosUl');
+
+        function renderSelected(files) {
+            if (!files || files.length === 0) {
+                emptySel.style.display = 'block';
+                ulSel.style.display = 'none';
+                ulSel.innerHTML = '';
+                return;
+            }
+            emptySel.style.display = 'none';
+            ulSel.style.display = 'block';
+            ulSel.innerHTML = '';
+            Array.from(files).forEach(f => {
+                const li = document.createElement('li');
+                li.textContent = f.name;
+                ulSel.appendChild(li);
+            });
+        }
+
+        if (area && input) {
+            area.addEventListener('click', () => input.click());
+            area.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    input.click();
+                }
+            });
+
+            input.addEventListener('change', () => renderSelected(input.files));
+
+            area.addEventListener('dragover', (e) => { e.preventDefault(); area.classList.add('drag-over'); });
+            area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('drag-over');
+                if (e.dataTransfer && e.dataTransfer.files) {
+                    input.files = e.dataTransfer.files;
+                    renderSelected(input.files);
+                }
+            });
+        }
+
+        renderSelected(input ? input.files : []);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Sobre Você')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(11)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 2, ${showDanoPatrimonial} ?: false)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Como você gostaria de reportar?</h1>
+            <p>Escolha como deseja seguir com o reporte.</p>
+        </div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/03}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="selection-cards" role="group" aria-label="Modo de reporte">
+                <div class="selection-card selected" tabindex="0" role="button" aria-pressed="true" data-value="anonimo">
+                    <div class="selection-card-icon"><i class="bi bi-incognito"></i></div>
+                    <div class="selection-card-title">Reportar Anonimamente</div>
+                    <div class="selection-card-subtitle">Ocultar identificação na ocorrência</div>
+                </div>
+
+                <div class="selection-card" tabindex="0" role="button" aria-pressed="false" data-value="sso">
+                    <div class="selection-card-icon"><i class="bi bi-person-badge"></i></div>
+                    <div class="selection-card-title">Usar Login</div>
+                    <div class="selection-card-subtitle">Mostrar meus dados no reporte</div>
+                </div>
+            </div>
+
+            <input type="hidden" name="modo_reporte" id="modoReporte" value="anonimo">
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter(@{/funcionario/novo-evento/01}, 'Voltar: Tipo de Evento', @{/funcionario/novo-evento/03}, 'Próximo', false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const cards = document.querySelectorAll('.selection-card');
+        const hidden = document.getElementById('modoReporte');
+
+        function select(card) {
+            cards.forEach(c => c.classList.remove('selected'));
+            cards.forEach(c => c.setAttribute('aria-pressed', 'false'));
+            card.classList.add('selected');
+            card.setAttribute('aria-pressed', 'true');
+
+            const val = card.getAttribute('data-value') || 'anonimo';
+            if (hidden) hidden.value = val;
+        }
+
+        cards.forEach(card => {
+            card.addEventListener('click', () => select(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    select(card);
+                }
+            });
+        });
+
+        const initial = document.querySelector('.selection-card.selected') || cards[0];
+        if (initial) select(initial);
+    });
+</script>
+
+</body>
+</html>

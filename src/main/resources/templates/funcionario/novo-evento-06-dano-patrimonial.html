@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Dano Patrimonial')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, ${ocorrenciaWizard.anonimo}, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(55)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 6, ${showDanoPatrimonial} ?: true)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Impacto Potencial de Dano Patrimonial</h1>
+            <p>Selecione os tipos de dano que se aplicam a este evento.</p>
+        </div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/07}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="mb-4">
+                <label class="form-label">Tipo de Dano</label>
+
+                <div class="impact-checkboxes">
+                    <div class="impact-checkbox">
+                        <input type="checkbox" id="dano-equipamento" name="tipo_dano" value="equipamento"
+                               th:checked="${ocorrenciaWizard.tiposDano != null and ocorrenciaWizard.tiposDano.contains('equipamento')}">
+                        <label for="dano-equipamento">Dano a Equipamento</label>
+                    </div>
+
+                    <div class="impact-checkbox">
+                        <input type="checkbox" id="dano-predio" name="tipo_dano" value="predio"
+                               th:checked="${ocorrenciaWizard.tiposDano != null and ocorrenciaWizard.tiposDano.contains('predio')}">
+                        <label for="dano-predio">Dano ao Prédio</label>
+                    </div>
+
+                    <div class="impact-checkbox">
+                        <input type="checkbox" id="dano-veiculo" name="tipo_dano" value="veiculo"
+                               th:checked="${ocorrenciaWizard.tiposDano != null and ocorrenciaWizard.tiposDano.contains('veiculo')}">
+                        <label for="dano-veiculo">Dano a Veículo</label>
+                    </div>
+
+                    <div class="impact-checkbox">
+                        <input type="checkbox" id="dano-ferramentas" name="tipo_dano" value="ferramentas"
+                               th:checked="${ocorrenciaWizard.tiposDano != null and ocorrenciaWizard.tiposDano.contains('ferramentas')}">
+                        <label for="dano-ferramentas">Dano a Ferramentas Manuais</label>
+                    </div>
+
+                    <div class="impact-checkbox">
+                        <input type="checkbox" id="dano-outro" name="tipo_dano" value="outro"
+                               th:checked="${ocorrenciaWizard.tiposDano != null and ocorrenciaWizard.tiposDano.contains('outro')}">
+                        <label for="dano-outro">Outro</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-4" id="outroDescricao" style="display: none;">
+                <label for="danoOutroDescricao" class="form-label">Descreva o outro tipo de dano</label>
+                <textarea class="form-control" id="danoOutroDescricao" name="dano_outro_descricao"
+                          rows="3" placeholder="Descreva o tipo de dano..."
+                          th:text="${ocorrenciaWizard.danoOutroDescricao}"></textarea>
+            </div>
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter(@{/funcionario/novo-evento/05}, 'Voltar: Regras de Segurança', @{/funcionario/novo-evento/07}, 'Próximo', false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const outro = document.getElementById('dano-outro');
+        const box = document.getElementById('outroDescricao');
+        if (!outro || !box) return;
+
+        function sync() {
+            box.style.display = outro.checked ? 'block' : 'none';
+        }
+
+        outro.addEventListener('change', sync);
+        sync();
+    });
+</script>
+
+</body>
+</html>

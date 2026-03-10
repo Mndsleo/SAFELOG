@@ -1,0 +1,178 @@
+.gestor-content {
+  padding-bottom: 2rem;
+}
+
+.gestor-content-full {
+  margin-left: 0;
+}
+
+.gestor-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.gestor-page-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background-color: rgba(40, 53, 147, 0.08);
+  color: var(--primary);
+  padding: 0.625rem 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.gestor-card,
+.gestor-panel {
+  background-color: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.gestor-card-header,
+.gestor-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--gray-200);
+  flex-wrap: wrap;
+}
+
+.gestor-card-title,
+.gestor-panel-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+
+.gestor-card-subtitle {
+  font-size: 0.875rem;
+  color: var(--gray-600);
+}
+
+.gestor-table th {
+  background-color: var(--gray-100);
+  font-weight: 600;
+  color: var(--gray-700);
+  border-bottom: 1px solid var(--gray-300);
+}
+
+.gestor-table td {
+  vertical-align: middle;
+}
+
+.gestor-detail-grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.gestor-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.gestor-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1rem;
+  background-color: var(--gray-100);
+  border-radius: 8px;
+}
+
+.gestor-info-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.gestor-info-value {
+  color: var(--gray-800);
+  font-weight: 500;
+}
+
+.gestor-description {
+  padding: 1.5rem;
+  color: var(--gray-800);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.gestor-list-block {
+  padding: 1.5rem 1.5rem 0;
+}
+
+.gestor-list-block:last-child {
+  padding-bottom: 1.5rem;
+}
+
+.gestor-list-block h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 0.75rem;
+}
+
+.gestor-list-block ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.gestor-list-block li {
+  color: var(--gray-700);
+  margin-bottom: 0.35rem;
+}
+
+.gestor-textarea {
+  min-height: 180px;
+  resize: vertical;
+}
+
+.gestor-form-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .gestor-card-header,
+  .gestor-panel-header,
+  .gestor-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gestor-info-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.gestor-report-cards .selection-card {
+  min-height: 220px;
+  text-decoration: none;
+}
+
+.gestor-report-cards .selection-card-title,
+.gestor-report-cards .selection-card-subtitle {
+  text-decoration: none;
+}
+
+.gestor-analysis-section .review-section-content {
+  padding: 1.5rem;
+}
+
+.gestor-content-full .review-section {
+  margin-bottom: 1rem;
+}

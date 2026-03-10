@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/auth :: layout(~{::title}, ~{::section}, ~{::script})}">
+
+<head>
+    <title>SafeLog - Login</title>
+</head>
+
+<body>
+
+<section class="login-card fade-in">
+    <div class="login-logo">
+        <i class="bi bi-shield-check"></i>
+        <h1>SafeLog</h1>
+    </div>
+
+    <div class="login-title">
+        <h2>Bem-vindo de volta</h2>
+        <p>Entre com suas credenciais para acessar o sistema</p>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger" role="alert">
+        Usuário ou senha inválidos.
+    </div>
+
+    <div th:if="${param.logout}" class="alert alert-success" role="alert">
+        Você saiu do sistema com sucesso.
+    </div>
+
+    <div th:if="${param.registered}" class="alert alert-success" role="alert">
+        Cadastro realizado! Agora você pode entrar.
+    </div>
+
+    <form th:action="@{/login}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="mb-3">
+            <label for="username" class="form-label">E-mail ou Usuário</label>
+            <input type="text"
+                   class="form-control"
+                   id="username"
+                   name="username"
+                   placeholder="Digite seu e-mail ou usuário"
+                   required
+                   autocomplete="username">
+        </div>
+
+        <div class="mb-4">
+            <label for="password" class="form-label">Senha</label>
+            <div class="input-group">
+                <input type="password"
+                       class="form-control"
+                       id="password"
+                       name="password"
+                       placeholder="Digite sua senha"
+                       required
+                       autocomplete="current-password">
+                <button class="btn btn-outline-secondary"
+                        type="button"
+                        id="toggleSenha"
+                        aria-label="Mostrar senha">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 mb-3">
+            Entrar
+        </button>
+
+        <div class="text-center">
+            <span class="text-muted">ou</span>
+        </div>
+
+        <div class="text-center mt-3">
+            <a th:href="@{/cadastro}" class="btn btn-outline-secondary w-100 py-2 mt-3">
+                Criar conta <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </form>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btn = document.getElementById('toggleSenha');
+        const input = document.getElementById('password');
+
+        if (!btn || !input) return;
+
+        btn.addEventListener('click', function () {
+            const icon = btn.querySelector('i');
+            const isPassword = input.type === 'password';
+
+            input.type = isPassword ? 'text' : 'password';
+            if (icon) {
+                icon.classList.toggle('bi-eye', !isPassword);
+                icon.classList.toggle('bi-eye-slash', isPassword);
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

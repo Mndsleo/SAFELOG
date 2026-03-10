@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Responsáveis e Pessoas Envolvidas')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(66)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 7, ${showDanoPatrimonial} ?: false)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Responsáveis e Pessoas Envolvidas</h1>
+            <p class="required-note">* Indica um campo obrigatório</p>
+        </div>
+
+        <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/08}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="mb-4">
+                <label for="departamentoLocalInfo" class="form-label">
+                    Departamento onde ocorreu o ato
+                </label>
+                <input type="text"
+                       class="form-control"
+                       id="departamentoLocalInfo"
+                       th:value="${ocorrenciaWizard.departamentoLocal}"
+                       readonly>
+            </div>
+
+            <div class="mb-4">
+                <label for="reportadoPor" class="form-label">
+                    Reportado por
+                    <span class="required" th:if="${!ocorrenciaWizard.anonimo}">*</span>
+                </label>
+                <div class="input-with-clear">
+                    <input type="text"
+                           class="form-control"
+                           id="reportadoPor"
+                           name="reportado_por"
+                           th:placeholder="${ocorrenciaWizard.anonimo ? 'Opcional para reporte anônimo' : 'Nome de quem está reportando'}"
+                           th:value="${ocorrenciaWizard.reportadoPor}">
+                    <button type="button" class="btn-clear" onclick="clearInput('reportadoPor')" aria-label="Limpar campo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="revisor" class="form-label">
+                    Revisor/Gestor Responsável
+                </label>
+
+                <div th:if="${revisorTravado != null and revisorTravado}">
+                    <input type="text"
+                           class="form-control"
+                           id="revisor"
+                           name="revisor"
+                           th:value="${ocorrenciaWizard.revisor}"
+                           readonly>
+                    <div class="form-text">
+                        Gestor vinculado automaticamente ao seu cadastro.
+                    </div>
+                </div>
+
+                <div class="input-with-clear" th:if="${revisorTravado == null or !revisorTravado}">
+                    <input type="text"
+                           class="form-control"
+                           id="revisor"
+                           name="revisor"
+                           placeholder="Selecione o gestor responsável"
+                           th:value="${ocorrenciaWizard.revisor}">
+                    <button type="button" class="btn-clear" onclick="clearInput('revisor')" aria-label="Limpar campo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="testemunha" class="form-label">Nome da Testemunha</label>
+                <input type="text"
+                       class="form-control"
+                       id="testemunha"
+                       name="testemunha"
+                       placeholder="Nome da testemunha (opcional)"
+                       th:value="${ocorrenciaWizard.testemunha}">
+            </div>
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter((${showDanoPatrimonial} ?: false) ? @{/funcionario/novo-evento/06} : @{/funcionario/novo-evento/05}, 'Voltar', @{/funcionario/novo-evento/08}, 'Próximo', false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

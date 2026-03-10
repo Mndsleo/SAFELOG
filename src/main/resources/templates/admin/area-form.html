@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${modo == 'novo' ? 'SafeLog - Nova Área' : 'SafeLog - Editar Área'}">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(${pageTitle})}"></th:block>
+    <link th:href="@{/assets/css/admin.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header('/login', false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content admin-content admin-content-form">
+        <div class="content-header mb-4">
+            <h1 th:text="${modo == 'novo' ? 'Nova Área' : 'Editar Área'}">Área</h1>
+            <p th:text="${modo == 'novo' ? 'Cadastre uma nova área no sistema.' : 'Atualize os dados da área selecionada.'}">
+                Formulário de área.
+            </p>
+        </div>
+
+        <div class="admin-form-card">
+            <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+            <form th:action="${modo == 'novo' ? '/admin/areas/novo' : '/admin/areas/' + area.id + '/editar'}"
+                  method="post"
+                  class="row g-4">
+
+                <div class="col-lg-8 col-md-10">
+                    <label for="nome" class="form-label">Nome da Área</label>
+                    <input type="text"
+                           class="form-control"
+                           id="nome"
+                           name="nome"
+                           th:value="${area.nome}"
+                           placeholder="Ex.: PRODUÇÃO"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check admin-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="ativo"
+                               name="ativo"
+                               value="true"
+                               th:checked="${area.ativo}">
+                        <label class="form-check-label" for="ativo">
+                            Área ativa
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="admin-form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar
+                        </button>
+
+                        <a th:href="@{/admin/areas}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Voltar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/admin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('SafeLog - Relatório por Período')}"></th:block>
+    <link th:href="@{/assets/css/gestor.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/gestor/ocorrencias}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content gestor-content gestor-content-full">
+        <div class="content-header mb-4">
+            <h1 th:text="${tituloRelatorio}">Relatório por Período</h1>
+            <p>Filtre as ocorrências pela data da ocorrência.</p>
+        </div>
+
+        <div class="filters-section">
+            <form method="get" th:action="@{/gestor/ocorrencias/relatorios/periodo}" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label for="dataInicio" class="form-label">Data Início</label>
+                    <input type="date" class="form-control" id="dataInicio" name="dataInicio" th:value="${dataInicio}">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="dataFim" class="form-label">Data Fim</label>
+                    <input type="date" class="form-control" id="dataFim" name="dataFim" th:value="${dataFim}">
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">Gerar</button>
+                </div>
+
+                <div class="col-md-2">
+                    <a th:href="@{/gestor/ocorrencias/relatorios}" class="btn btn-outline-secondary w-100">Voltar</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="gestor-card">
+            <div class="gestor-card-header">
+                <h2 class="gestor-card-title">Resultado</h2>
+                <span class="gestor-card-subtitle" th:text="${#lists.size(ocorrencias)} + ' ocorrência(s)'">0 ocorrência(s)</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 gestor-table">
+                    <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Data da Ocorrência</th>
+                        <th>Tipo</th>
+                        <th>Unidade</th>
+                        <th>Título</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(ocorrencias)}">
+                        <td colspan="6" class="text-center py-4 text-muted">Nenhuma ocorrência encontrada.</td>
+                    </tr>
+
+                    <tr th:each="o : ${ocorrencias}">
+                        <td th:text="${o.protocolo}">SST-2026-0001</td>
+                        <td th:text="${o.dataOcorrencia}">2026-03-07</td>
+                        <td th:text="${o.tipoEvento}">Acidente</td>
+                        <td th:text="${o.unidade}">Araucária</td>
+                        <td th:text="${o.titulo}">Título</td>
+                        <td th:text="${o.status}">NOVO</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/gestor.js}"></script>
+</body>
+</html>

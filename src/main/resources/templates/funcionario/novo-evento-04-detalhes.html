@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('SafeLog - Detalhes')}"></head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/funcionario/novo-evento/01}, ${ocorrenciaWizard.anonimo}, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(33)}"></div>
+
+<div class="safelog-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar(${tipoEventoLabel} ?: 'Evento', ${activeStep} ?: 4, ${showDanoPatrimonial} ?: false)}"></aside>
+
+    <main class="safelog-content fade-in">
+        <div class="content-header">
+            <h1>Detalhes</h1>
+            <p class="required-note">* Indica um campo obrigatório</p>
+        </div>
+
+        <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+        <form id="wizardForm" th:action="@{/funcionario/novo-evento/05}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+            <div class="mb-4">
+                <label for="titulo" class="form-label">
+                    Título - Não inclua nomes ou dados pessoais no título <span class="required">*</span>
+                </label>
+                <input type="text" class="form-control" id="titulo" name="titulo"
+                       placeholder="Digite um título breve para o evento" maxlength="200"
+                       th:value="${ocorrenciaWizard.titulo}">
+            </div>
+
+            <div class="mb-4">
+                <label for="descricao" class="form-label">
+                    Descrição - Não inclua nomes ou dados pessoais na descrição <span class="required">*</span>
+                </label>
+                <textarea class="form-control" id="descricao" name="descricao" rows="6"
+                          placeholder="Descreva o evento em detalhes. Inclua informações sobre o que aconteceu, como aconteceu e quais foram as circunstâncias."
+                          th:text="${ocorrenciaWizard.descricao}"></textarea>
+            </div>
+
+            <!-- DATA OCORRÊNCIA -->
+            <div class="mb-4">
+                <label class="form-label">
+                    Data da Ocorrência <span class="required">*</span>
+                </label>
+
+                <div class="date-selection" data-group="ocorrencia">
+                    <div class="date-card selected" tabindex="0" role="button" data-value="today">
+                        <div class="date-card-title">Hoje</div>
+                        <div class="date-card-subtitle">Hoje</div>
+                    </div>
+                    <div class="date-card" tabindex="0" role="button" data-value="yesterday">
+                        <div class="date-card-title">Ontem</div>
+                        <div class="date-card-subtitle">Ontem</div>
+                    </div>
+                    <div class="date-card" tabindex="0" role="button" data-value="other">
+                        <div class="date-card-title">Outra Data</div>
+                        <div class="date-card-subtitle">Selecionar</div>
+                    </div>
+                </div>
+
+                <!-- picker sem name (não envia duplicado) -->
+                <div class="date-picker-input" id="dataOcorrenciaPicker" style="display: none;">
+                    <input type="date" class="form-control" id="dataOcorrenciaCustom">
+                </div>
+
+                <!-- este é o ÚNICO que envia -->
+                <input type="hidden" id="dataOcorrenciaHidden" name="data_ocorrencia_custom"
+                       th:value="${ocorrenciaWizard.dataOcorrencia}">
+            </div>
+
+            <div class="mb-4">
+                <label for="horaOcorrencia" class="form-label">Hora da Ocorrência</label>
+                <div class="input-with-clear" style="max-width: 200px;">
+                    <input type="time" class="form-control" id="horaOcorrencia" name="hora_ocorrencia"
+                           th:value="${ocorrenciaWizard.horaOcorrencia}">
+                    <button type="button" class="btn-clear" onclick="clearInput('horaOcorrencia')" aria-label="Limpar campo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="my-4">
+
+            <!-- DATA REPORTE -->
+            <div class="mb-4">
+                <label class="form-label">
+                    Data do Reporte <span class="required">*</span>
+                </label>
+
+                <div class="date-selection" data-group="reporte">
+                    <div class="date-card selected" tabindex="0" role="button" data-value="today">
+                        <div class="date-card-title">Hoje</div>
+                        <div class="date-card-subtitle">Hoje</div>
+                    </div>
+                    <div class="date-card" tabindex="0" role="button" data-value="yesterday">
+                        <div class="date-card-title">Ontem</div>
+                        <div class="date-card-subtitle">Ontem</div>
+                    </div>
+                    <div class="date-card" tabindex="0" role="button" data-value="other">
+                        <div class="date-card-title">Outra Data</div>
+                        <div class="date-card-subtitle">Selecionar</div>
+                    </div>
+                </div>
+
+                <div class="date-picker-input" id="dataReportePicker" style="display: none;">
+                    <input type="date" class="form-control" id="dataReporteCustom">
+                </div>
+
+                <input type="hidden" id="dataReporteHidden" name="data_reporte_custom"
+                       th:value="${ocorrenciaWizard.dataReporte}">
+            </div>
+
+            <div class="mb-4">
+                <label for="horaReporte" class="form-label">Hora do Reporte</label>
+                <div class="input-with-clear" style="max-width: 200px;">
+                    <input type="time" class="form-control" id="horaReporte" name="hora_reporte"
+                           th:value="${ocorrenciaWizard.horaReporte}">
+                    <button type="button" class="btn-clear" onclick="clearInput('horaReporte')" aria-label="Limpar campo">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<footer th:replace="~{fragments/layout :: navFooter(@{/funcionario/novo-evento/03}, 'Voltar: Local e Impactos', @{/funcionario/novo-evento/05}, 'Próximo', false)}"></footer>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        function toISO(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function setup(groupName, pickerWrapId, pickerInputId, hiddenId) {
+            const selection = document.querySelector(`.date-selection[data-group="${groupName}"]`);
+            if (!selection) return;
+
+            const cards = selection.querySelectorAll('.date-card');
+            const pickerWrap = document.getElementById(pickerWrapId);
+            const pickerInput = document.getElementById(pickerInputId);
+            const hidden = document.getElementById(hiddenId);
+
+            function setHidden(val) {
+                if (hidden) hidden.value = val || '';
+            }
+
+            function selectCard(card) {
+                cards.forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+
+                const val = card.getAttribute('data-value');
+
+                if (val === 'other') {
+                    if (pickerWrap) pickerWrap.style.display = 'block';
+                } else {
+                    if (pickerWrap) pickerWrap.style.display = 'none';
+                    const base = new Date();
+                    if (val === 'yesterday') base.setDate(base.getDate() - 1);
+                    const iso = toISO(base);
+                    setHidden(iso);
+                    if (pickerInput) pickerInput.value = iso;
+                }
+            }
+
+            cards.forEach(card => {
+                card.addEventListener('click', () => selectCard(card));
+                card.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectCard(card);
+                    }
+                });
+            });
+
+            if (pickerInput) {
+                pickerInput.addEventListener('change', () => setHidden(pickerInput.value || ''));
+            }
+
+            // inicial: se já tem valor do servidor, usa ele; senão hoje
+            const existing = hidden && hidden.value ? hidden.value : toISO(new Date());
+            setHidden(existing);
+            if (pickerInput) pickerInput.value = existing;
+        }
+
+        setup('ocorrencia', 'dataOcorrenciaPicker', 'dataOcorrenciaCustom', 'dataOcorrenciaHidden');
+        setup('reporte', 'dataReportePicker', 'dataReporteCustom', 'dataReporteHidden');
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+      th:with="pageTitle=${modo == 'novo' ? 'SafeLog - Nova Regra de Segurança' : 'SafeLog - Editar Regra de Segurança'}">
+<head>
+    <th:block th:replace="~{fragments/layout :: head(${pageTitle})}"></th:block>
+    <link th:href="@{/assets/css/admin.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header('/login', false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content admin-content admin-content-form">
+        <div class="content-header mb-4">
+            <h1 th:text="${modo == 'novo' ? 'Nova Regra de Segurança' : 'Editar Regra de Segurança'}">Regra</h1>
+            <p th:text="${modo == 'novo' ? 'Cadastre uma nova regra de segurança no sistema.' : 'Atualize os dados da regra selecionada.'}">
+                Formulário de regra.
+            </p>
+        </div>
+
+        <div class="admin-form-card">
+            <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>
+
+            <form th:action="${modo == 'novo' ? '/admin/regras-seguranca/novo' : '/admin/regras-seguranca/' + regra.id + '/editar'}"
+                  method="post"
+                  class="row g-4">
+
+                <div class="col-lg-8 col-md-10">
+                    <label for="nome" class="form-label">Nome da Regra</label>
+                    <input type="text"
+                           class="form-control"
+                           id="nome"
+                           name="nome"
+                           th:value="${regra.nome}"
+                           placeholder="Ex.: TRABALHO EM ALTURA"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check admin-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="ativo"
+                               name="ativo"
+                               value="true"
+                               th:checked="${regra.ativo}">
+                        <label class="form-check-label" for="ativo">
+                            Regra ativa
+                        </label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="admin-form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            Salvar
+                        </button>
+
+                        <a th:href="@{/admin/regras-seguranca}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Voltar
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/admin.js}"></script>
+</body>
+</html>

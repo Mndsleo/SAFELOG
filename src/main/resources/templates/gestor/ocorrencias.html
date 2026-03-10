@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('SafeLog - Gestor - Ocorrências')}"></th:block>
+    <link th:href="@{/assets/css/gestor.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/gestor/ocorrencias}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content gestor-content gestor-content-full">
+        <div class="content-header mb-4">
+            <h1>Ocorrências Atribuídas</h1>
+            <p>Visualize, acompanhe e gere relatórios das ocorrências atribuídas ao gestor logado.</p>
+        </div>
+
+        <div class="gestor-toolbar">
+            <div class="gestor-toolbar-left">
+                <span class="gestor-page-badge">
+                    <i class="bi bi-clipboard-check"></i>
+                    Gestão de Ocorrências
+                </span>
+            </div>
+        </div>
+
+        <div class="gestor-card mb-4">
+            <div class="gestor-card-header">
+                <h2 class="gestor-card-title">Relatórios</h2>
+                <span class="gestor-card-subtitle">Selecione o tipo e gere o relatório na própria página</span>
+            </div>
+
+            <div class="p-4">
+                <form method="get" th:action="@{/gestor/ocorrencias}" class="row g-3" id="relatorioForm">
+                    <div class="col-md-4">
+                        <label for="relatorio" class="form-label">Tipo de relatório</label>
+                        <select id="relatorio" name="relatorio" class="form-select">
+                            <option value="">Selecione</option>
+                            <option value="STATUS" th:selected="${relatorio == 'STATUS'}">Por status</option>
+                            <option value="TIPO_EVENTO" th:selected="${relatorio == 'TIPO_EVENTO'}">Por tipo de evento</option>
+                            <option value="PERIODO" th:selected="${relatorio == 'PERIODO'}">Por período</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 relatorio-campo" id="campoStatus"
+                         th:style="${relatorio == 'STATUS'} ? 'display:block;' : 'display:none;'">
+                        <label for="status" class="form-label">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">Todos</option>
+                            <option th:each="s : ${statusValores}"
+                                    th:value="${s.name()}"
+                                    th:text="${s.name()}"
+                                    th:selected="${statusSelecionado == s.name()}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 relatorio-campo" id="campoTipoEvento"
+                         th:style="${relatorio == 'TIPO_EVENTO'} ? 'display:block;' : 'display:none;'">
+                        <label for="tipoEvento" class="form-label">Tipo de evento</label>
+                        <select id="tipoEvento" name="tipoEvento" class="form-select">
+                            <option value="">Todos</option>
+                            <option value="acao-insegura" th:selected="${tipoEventoSelecionado == 'acao-insegura'}">Ação Insegura</option>
+                            <option value="condicao-insegura" th:selected="${tipoEventoSelecionado == 'condicao-insegura'}">Condição Insegura</option>
+                            <option value="quase-acidente" th:selected="${tipoEventoSelecionado == 'quase-acidente'}">Quase Acidente</option>
+                            <option value="acidente" th:selected="${tipoEventoSelecionado == 'acidente'}">Acidente</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 relatorio-campo" id="campoDataInicio"
+                         th:style="${relatorio == 'PERIODO'} ? 'display:block;' : 'display:none;'">
+                        <label for="dataInicio" class="form-label">Data inicial</label>
+                        <input type="date" id="dataInicio" name="dataInicio" class="form-control" th:value="${dataInicio}">
+                    </div>
+
+                    <div class="col-md-3 relatorio-campo" id="campoDataFim"
+                         th:style="${relatorio == 'PERIODO'} ? 'display:block;' : 'display:none;'">
+                        <label for="dataFim" class="form-label">Data final</label>
+                        <input type="date" id="dataFim" name="dataFim" class="form-control" th:value="${dataFim}">
+                    </div>
+
+                    <div class="col-12 d-flex gap-2 flex-wrap">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-bar-chart-line me-1"></i>
+                            Gerar relatório
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="gestor-card mb-4" th:if="${relatorioAtivo}">
+            <div class="gestor-card-header">
+                <h2 class="gestor-card-title">Resumo do Relatório</h2>
+                <span class="gestor-card-subtitle">Totais consolidados das ocorrências filtradas</span>
+            </div>
+
+            <div class="p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Total de ocorrências</div>
+                            <div class="fs-4 fw-bold" th:text="${totalOcorrencias}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">NOVO</div>
+                            <div class="fs-4 fw-bold" th:text="${totalNovo}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">EM ANÁLISE</div>
+                            <div class="fs-4 fw-bold" th:text="${totalEmAnalise}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">ENCERRADO</div>
+                            <div class="fs-4 fw-bold" th:text="${totalEncerrado}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Ação Insegura</div>
+                            <div class="fs-5 fw-bold" th:text="${totalAcaoInsegura}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Condição Insegura</div>
+                            <div class="fs-5 fw-bold" th:text="${totalCondicaoInsegura}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Quase Acidente</div>
+                            <div class="fs-5 fw-bold" th:text="${totalQuaseAcidente}">0</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border rounded p-3 h-100">
+                            <div class="text-muted small">Acidente</div>
+                            <div class="fs-5 fw-bold" th:text="${totalAcidente}">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 gestor-table">
+                        <thead>
+                        <tr>
+                            <th>Protocolo</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Título</th>
+                            <th>Data da Ocorrência</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(ocorrenciasRelatorio)}">
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                Nenhuma ocorrência encontrada para o filtro selecionado.
+                            </td>
+                        </tr>
+
+                        <tr th:each="o : ${ocorrenciasRelatorio}">
+                            <td><strong th:text="${o.protocolo}">SST-2026-0001</strong></td>
+                            <td>
+                                <span th:if="${o.tipoEvento == 'acao-insegura'}">Ação Insegura</span>
+                                <span th:if="${o.tipoEvento == 'condicao-insegura'}">Condição Insegura</span>
+                                <span th:if="${o.tipoEvento == 'quase-acidente'}">Quase Acidente</span>
+                                <span th:if="${o.tipoEvento == 'acidente'}">Acidente</span>
+                            </td>
+                            <td>
+                                <span th:if="${o.status.name() == 'NOVO'}" class="status-badge enviado">NOVO</span>
+                                <span th:if="${o.status.name() == 'EM_ANALISE'}" class="status-badge em-analise">EM ANÁLISE</span>
+                                <span th:if="${o.status.name() == 'ENCERRADO'}" class="status-badge encerrado">ENCERRADO</span>
+                            </td>
+                            <td th:text="${o.titulo}">Título</td>
+                            <td th:text="${o.dataOcorrencia != null ? #temporals.format(o.dataOcorrencia, 'dd/MM/yyyy') : '-'}">07/03/2026</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="gestor-card">
+            <div class="gestor-card-header">
+                <h2 class="gestor-card-title">Lista de ocorrências</h2>
+                <span class="gestor-card-subtitle" th:text="${#lists.size(ocorrencias)} + ' ocorrência(s)'">0 ocorrência(s)</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 gestor-table">
+                    <thead>
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>Data</th>
+                        <th>Tipo</th>
+                        <th>Título</th>
+                        <th>Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(ocorrencias)}">
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Nenhuma ocorrência atribuída.
+                        </td>
+                    </tr>
+
+                    <tr th:each="o : ${ocorrencias}">
+                        <td><strong th:text="${o.protocolo}">SST-2026-0001</strong></td>
+                        <td th:text="${#temporals.format(o.criadoEm, 'dd/MM/yyyy HH:mm')}">07/03/2026 10:30</td>
+                        <td th:text="${o.tipoEvento}">Acidente</td>
+                        <td th:text="${o.titulo}">Título</td>
+                        <td>
+                            <span th:if="${o.status.name() == 'NOVO'}" class="status-badge enviado">NOVO</span>
+                            <span th:if="${o.status.name() == 'EM_ANALISE'}" class="status-badge em-analise">EM ANÁLISE</span>
+                            <span th:if="${o.status.name() == 'ENCERRADO'}" class="status-badge encerrado">ENCERRADO</span>
+                        </td>
+                        <td class="text-center">
+                            <a th:href="@{/gestor/ocorrencias/{id}(id=${o.id})}"
+                               class="btn btn-sm btn-outline-primary"
+                               title="Visualizar">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/gestor.js}"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const relatorio = document.getElementById('relatorio');
+        const campoStatus = document.getElementById('campoStatus');
+        const campoTipoEvento = document.getElementById('campoTipoEvento');
+        const campoDataInicio = document.getElementById('campoDataInicio');
+        const campoDataFim = document.getElementById('campoDataFim');
+
+        function atualizarCamposRelatorio() {
+            const valor = relatorio ? relatorio.value : '';
+
+            campoStatus.style.display = valor === 'STATUS' ? 'block' : 'none';
+            campoTipoEvento.style.display = valor === 'TIPO_EVENTO' ? 'block' : 'none';
+            campoDataInicio.style.display = valor === 'PERIODO' ? 'block' : 'none';
+            campoDataFim.style.display = valor === 'PERIODO' ? 'block' : 'none';
+        }
+
+        if (relatorio) {
+            relatorio.addEventListener('change', atualizarCamposRelatorio);
+            atualizarCamposRelatorio();
+        }
+    });
+</script>
+</body>
+</html>

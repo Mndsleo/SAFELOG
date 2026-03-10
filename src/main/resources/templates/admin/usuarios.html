@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:replace="~{fragments/layout :: head('SafeLog - Admin - Usuários')}"></th:block>
+    <link th:href="@{/assets/css/admin.css}" rel="stylesheet">
+</head>
+
+<body>
+<header th:replace="~{fragments/layout :: header(@{/admin/usuarios}, false, false)}"></header>
+<div th:replace="~{fragments/layout :: progressTop(0)}"></div>
+
+<div class="safelog-wrapper">
+    <main class="safelog-content admin-content admin-content-full">
+        <div class="content-header mb-4">
+            <h1>Usuários</h1>
+            <p>Gerencie os usuários do sistema SafeLog.</p>
+        </div>
+
+        <div class="admin-toolbar">
+            <div class="admin-toolbar-left">
+                <span class="admin-page-badge">
+                    <i class="bi bi-people-fill"></i>
+                    Administração
+                </span>
+            </div>
+
+            <div class="admin-toolbar-right">
+                <a th:href="@{/admin/usuarios/novo}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i>
+                    Novo usuário
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-toolbar mb-4">
+            <div class="admin-toolbar-left d-flex flex-wrap gap-2">
+                <a th:href="@{/admin/usuarios}" class="btn btn-outline-primary">
+                    <i class="bi bi-people me-1"></i>
+                    Usuários
+                </a>
+
+                <a th:href="@{/admin/areas}" class="btn btn-outline-primary">
+                    <i class="bi bi-diagram-3 me-1"></i>
+                    Áreas
+                </a>
+
+                <a th:href="@{/admin/departamentos}" class="btn btn-outline-primary">
+                    <i class="bi bi-building me-1"></i>
+                    Departamentos
+                </a>
+
+                <a th:href="@{/admin/regras-seguranca}" class="btn btn-outline-primary">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Regras de Segurança
+                </a>
+
+                <a th:href="@{/admin/tipos-impacto}" class="btn btn-outline-primary">
+                    <i class="bi bi-exclamation-diamond me-1"></i>
+                    Tipos de Impacto
+                </a>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2 class="admin-card-title">Lista de usuários</h2>
+                <span class="admin-card-subtitle" th:text="${#lists.size(usuarios)} + ' usuário(s)'">0 usuário(s)</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 admin-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>E-mail</th>
+                        <th>Perfil</th>
+                        <th>Status</th>
+                        <th class="text-center">Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(usuarios)}">
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            Nenhum usuário cadastrado.
+                        </td>
+                    </tr>
+
+                    <tr th:each="usuario : ${usuarios}">
+                        <td th:text="${usuario.id}">1</td>
+                        <td>
+                            <strong th:text="${usuario.username}">admin</strong>
+                        </td>
+                        <td th:text="${usuario.email}">admin@safelog.com</td>
+                        <td>
+                            <span th:if="${usuario.role == 'ADMIN'}" class="role-badge role-admin">ADMIN</span>
+                            <span th:if="${usuario.role == 'GESTOR'}" class="role-badge role-gestor">GESTOR</span>
+                            <span th:if="${usuario.role == 'FUNCIONARIO'}" class="role-badge role-funcionario">FUNCIONARIO</span>
+                        </td>
+                        <td>
+                            <span th:if="${usuario.ativo}" class="status-pill status-active">Ativo</span>
+                            <span th:unless="${usuario.ativo}" class="status-pill status-inactive">Inativo</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="admin-actions">
+                                <a th:href="@{/admin/usuarios/{id}/editar(id=${usuario.id})}"
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Editar usuário">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+
+                                <form th:if="${usuario.ativo}"
+                                      th:action="@{/admin/usuarios/{id}/desativar(id=${usuario.id})}"
+                                      method="post"
+                                      class="d-inline"
+                                      onsubmit="return confirm('Deseja desativar este usuário?');">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-warning"
+                                            title="Desativar usuário">
+                                        <i class="bi bi-person-x"></i>
+                                    </button>
+                                </form>
+
+                                <form th:unless="${usuario.ativo}"
+                                      th:action="@{/admin/usuarios/{id}/reativar(id=${usuario.id})}"
+                                      method="post"
+                                      class="d-inline">
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-success"
+                                            title="Reativar usuário">
+                                        <i class="bi bi-person-check"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script defer th:src="@{/assets/js/admin.js}"></script>
+</body>
+</html>
